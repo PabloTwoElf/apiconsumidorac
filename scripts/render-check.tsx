@@ -19,7 +19,8 @@ import { Receipt } from '../src/components/Receipt';
 import { PriceBreakdown } from '../src/components/PriceBreakdown';
 import { HoldTimer } from '../src/components/HoldTimer';
 import { Stepper } from '../src/components/Stepper';
-import type { CaptureResult, Quote, Seat } from '../src/types/api';
+import { ServiceOverview } from '../src/components/ServiceOverview';
+import type { CaptureResult, Diagnostico, Quote, Seat } from '../src/types/api';
 
 let failures = 0;
 
@@ -191,6 +192,34 @@ check('Receipt (con incidencias)', () => {
     })
   );
   if (!html.includes('devolución')) throw new Error('no avisa de la devolución pendiente');
+  return html;
+});
+
+// ---- Qué hace el servicio (panel explicativo con datos en vivo) ----
+const diagnostico: Diagnostico = {
+  servicio: 'seat-api',
+  version: '2.0.0',
+  arquitectura: 'hexagonal (puertos y adaptadores) + MVC en la capa HTTP',
+  entorno: { nodeEnv: 'production', nodeVersion: 'v24', serverless: true, plataforma: 'Vercel Functions', publicBaseUrl: 'https://x', uptimeSegundos: 5 },
+  asientos: { totalPorBus: 40, asientosPorFila: 4, holdTtlMs: 600000, almacenamiento: 'InMemorySeatRepository', holdsActivos: 2, reservasConfirmadas: 1, asientosOcupados: 3 },
+  precios: { moneda: 'USD', precioUnitario: 12.5, maxAsientos: 10, descuentoCorporativoDesde: 5, tramosDescuento: { 2: 0.05, 3: 0.07, 4: 0.1, 5: 0.2 }, monedaCobro: 'USD', tasaConversion: 1 },
+  pagos: { proveedor: 'paypal', modo: 'sandbox', configurado: true, webhookConfigurado: false, ordenes: { total: 1, pendientes: 0, enRevision: 0, pagadas: 1, fallidas: 0 } },
+};
+
+check('ServiceOverview (en línea)', () => {
+  const html = renderToString(
+    createElement(ServiceOverview, { diagnostico, latenciaMs: 120, online: true, error: null, onRetry: () => {} })
+  );
+  if (!html.includes('En línea · 120 ms')) throw new Error('no muestra la latencia');
+  if (!html.includes('Conectado (sandbox)')) throw new Error('no muestra el estado de PayPal');
+  return html;
+});
+
+check('ServiceOverview (sin respuesta)', () => {
+  const html = renderToString(
+    createElement(ServiceOverview, { diagnostico: null, latenciaMs: null, online: false, error: 'Fallo de red', onRetry: () => {} })
+  );
+  if (!html.includes('Reintentar')) throw new Error('no ofrece reintentar');
   return html;
 });
 

@@ -5,6 +5,7 @@ import type { GatewayConfig } from '../types/api';
 interface Props {
   gateway: GatewayConfig | null;
   online: boolean | null;
+  latenciaMs?: number | null;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
 }
@@ -16,14 +17,14 @@ interface Props {
  * siempre es que el API no está desplegada o que PayPal no tiene credenciales,
  * y verlo aquí ahorra abrir la consola del navegador.
  */
-export function TopBar({ gateway, online, theme, onToggleTheme }: Props) {
+export function TopBar({ gateway, online, latenciaMs = null, theme, onToggleTheme }: Props) {
   const base = apiBaseUrl();
 
   const apiPill =
     online === null
       ? { dot: '', text: 'Conectando…', live: true }
       : online
-        ? { dot: 'pill__dot--ok', text: 'API conectada', live: false }
+        ? { dot: 'pill__dot--ok', text: latenciaMs != null ? `API en línea · ${latenciaMs} ms` : 'API en línea', live: false }
         : { dot: 'pill__dot--bad', text: 'API sin respuesta', live: false };
 
   const payPill = !gateway
@@ -40,7 +41,7 @@ export function TopBar({ gateway, online, theme, onToggleTheme }: Props) {
         </div>
         <div>
           <div className="topbar__name">CulturalTrip</div>
-          <div className="topbar__tag">Selección de asientos</div>
+          <div className="topbar__tag">Seat API · microservicio de asientos y pagos</div>
         </div>
       </div>
 

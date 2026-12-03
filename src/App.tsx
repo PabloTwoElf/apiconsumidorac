@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckoutPanel } from './components/CheckoutPanel';
 import { Icon } from './components/Icon';
 import { SeatMap } from './components/SeatMap';
+import { ServiceOverview } from './components/ServiceOverview';
 import { Toasts } from './components/Toasts';
 import { TopBar } from './components/TopBar';
 import { TripControls } from './components/TripControls';
@@ -11,9 +12,9 @@ import { useSeatMap } from './hooks/useSeatMap';
 import { useTheme } from './hooks/useTheme';
 import { useToasts } from './hooks/useToasts';
 import { useUserId } from './hooks/useUserId';
-import { api } from './lib/api';
+import { api, diagnosticoConLatencia } from './lib/api';
 import { todayIso, tripDate } from './lib/format';
-import type { GatewayConfig } from './types/api';
+import type { Diagnostico, GatewayConfig } from './types/api';
 
 export default function App() {
   const { theme, toggle } = useTheme();
@@ -33,6 +34,10 @@ export default function App() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [gateway, setGateway] = useState<GatewayConfig | null>(null);
   const [online, setOnline] = useState<boolean | null>(null);
+  const [diagnostico, setDiagnostico] = useState<Diagnostico | null>(null);
+  const [latenciaMs, setLatenciaMs] = useState<number | null>(null);
+  const [errorConexion, setErrorConexion] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
 
   const { data, loading, refreshing, error, reload, refresh } = useSeatMap({
     rutaId,
@@ -54,14 +59,24 @@ export default function App() {
     checkout.hold ? (checkout.hold.pricing?.precioUnitario ?? precioUnitario) : precioUnitario
   );
 
-  // Estado de la conexión y configuración de la pasarela, una vez al arrancar.
+  // Estado de la conexión, diagnóstico en vivo y configuración de la pasarela.
+  // Se repite al pulsar "Reintentar" (cambia `intento`).
   useEffect(() => {
     const controller = new AbortController();
+    setOnline(null);
 
-    api
-      .health(controller.signal)
-      .then(() => setOnline(true))
-      .catch(() => setOnline(false));
+    diagnosticoConLatencia(controller.signal)
+      .then(({ data, latenciaMs: ms }) => {
+        setDiagnostico(data);
+        setLatenciaMs(ms);
+        setErrorConexion(null);
+        setOnline(true);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setErrorConexion(err instanceof Error ? err.message : 'El servicio no respondió.');
+        setOnline(false);
+      });
 
     api
       .gatewayConfig(controller.signal)
@@ -71,7 +86,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [intento]);
 
   // Al cambiar de viaje, la selección anterior deja de tener sentido.
   useEffect(() => {
@@ -162,9 +177,11 @@ export default function App() {
       <div className="grain" aria-hidden="true" />
 
       <div className="shell">
-        <TopBar gateway={gateway} online={online} theme={theme} onToggleTheme={toggle} />
+        <TopBar gateway={gateway} online={online} latenciaMs={latenciaMs} theme={theme} onToggleTheme={toggle} />
 
-        {online === false && (
+        {/* La pista de arrancar el API en local solo tiene sentido en desarrollo:
+            en producción el API vive en este mismo dominio. */}
+        {online === false && import.meta.env.DEV && (
           <div className="alert alert--bad" style={{ marginBottom: 18 }}>
             <span className="alert__icon" aria-hidden="true">
               <Icon name="x-circle" size={18} />
@@ -177,6 +194,17 @@ export default function App() {
             </div>
           </div>
         )}
+
+        <ServiceOverview
+          diagnostico={diagnostico}
+          latenciaMs={latenciaMs}
+          online={online}
+          error={errorConexion}
+          onRetry={() => {
+            setIntento((n) => n + 1);
+            reload();
+          }}
+        />
 
         <div className="layout">
           <section className="glass panel" aria-label="Mapa de asientos">

@@ -1,5 +1,6 @@
 import type {
   CaptureResult,
+  Diagnostico,
   GatewayConfig,
   HoldResult,
   OrderResult,
@@ -20,17 +21,23 @@ import type {
 /**
  * Origen del API.
  *
- * Por defecto vacío, es decir **mismo origen y rutas relativas**, que es lo que
- * funciona en los dos entornos sin configurar nada:
+ * Vacío significa **mismo origen y rutas relativas**, que es lo que funciona en
+ * los dos entornos sin configurar nada:
  *   - en desarrollo, el proxy de Vite reenvía /api al puerto donde esté el API
  *     (lo descubre al arrancar; ver vite.config.ts);
  *   - en producción, /api lo sirve la función de api/index.js en este mismo
  *     dominio.
  *
- * `VITE_SEAT_API_URL` sigue teniendo prioridad, para apuntar a un API remota
- * desde una instalación local.
+ * `VITE_SEAT_API_URL` solo se respeta en DESARROLLO, para apuntar a un API
+ * remota desde una instalación local. En producción se ignora a propósito: el
+ * frontend y el API se despliegan juntos en el mismo proyecto de Vercel, y una
+ * variable mal puesta (en diciembre de 2026 apuntaba a
+ * `https://culturaltrip.vercel.app`, el frontend de CulturalTrip) mandaba todas
+ * las llamadas a otra web. Esa web devolvía su `index.html` con un 200, y el
+ * panel mostraba "El API respondió 200 sin cuerpo JSON" con el API funcionando.
  */
-const BASE = (import.meta.env.VITE_SEAT_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+const CONFIGURED = (import.meta.env.VITE_SEAT_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+const BASE = import.meta.env.DEV ? CONFIGURED : '';
 
 /** Error con el `code` estable del API, para poder decidir según el motivo. */
 export class ApiError extends Error {
@@ -82,6 +89,18 @@ async function request<T>(path: string, { method = 'GET', body, signal }: Reques
         : 'No se pudo contactar con el API. En desarrollo, arráncala con "cd seat-api && npm run dev" y reinicia este servidor para que el proxy la encuentre.',
       'NETWORK_ERROR',
       0
+    );
+  }
+
+  // Una página HTML en lugar de JSON significa que la petición no llegó al API:
+  // la contestó otra web (una URL mal configurada) o el servidor de desarrollo
+  // con su index.html. Se dice así en lugar de un genérico "sin cuerpo JSON".
+  const contentType = res.headers.get('content-type') ?? '';
+  if (contentType.includes('text/html')) {
+    throw new ApiError(
+      `La dirección ${BASE || window.location.origin}${path.split('?')[0]} devolvió una página web y no el Seat API.`,
+      'INTERNAL_ERROR',
+      res.status
     );
   }
 
@@ -153,7 +172,17 @@ export const api = {
     request<GatewayConfig>('/api/checkout/configuracion', { signal }),
 
   health: (signal?: AbortSignal) => request<{ status: string }>('/health', { signal }),
+
+  /** Estado completo del despliegue: versión, inventario, precios y pasarela. */
+  diagnostico: (signal?: AbortSignal) => request<Diagnostico>('/api/sistema/diagnostico', { signal }),
 };
+
+/** Mide cuánto tarda el API en contestar el diagnóstico, para mostrarlo en vivo. */
+export async function diagnosticoConLatencia(signal?: AbortSignal) {
+  const inicio = performance.now();
+  const data = await api.diagnostico(signal);
+  return { data, latenciaMs: Math.round(performance.now() - inicio) };
+}
 
 /**
  * Libera bloqueos al cerrar la pestaña.
@@ -163,7 +192,9 @@ export const api = {
  * de modo que se aprovecha que el API acepta los datos también por query string.
  */
 export function releaseOnUnload(holdIds: string[], userId: string) {
-  if (!BASE || holdIds.length === 0 || !navigator.sendBeacon) return;
+  // BASE vacío es el caso normal (mismo origen) y la ruta relativa funciona:
+  // antes se exigía BASE y en producción nunca se liberaba nada al cerrar.
+  if (holdIds.length === 0 || !navigator.sendBeacon) return;
   const q = new URLSearchParams({ holdIds: holdIds.join(','), userId });
   navigator.sendBeacon(`${BASE}/api/asientos/holds/liberar?${q}`);
 }

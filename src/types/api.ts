@@ -156,3 +156,43 @@ export type ApiErrorCode =
   | 'BAD_JSON'
   | 'INTERNAL_ERROR'
   | 'NETWORK_ERROR';
+
+/** Respuesta de `/api/sistema/diagnostico`: lo que el panel enseña en vivo. */
+export interface Diagnostico {
+  servicio: string;
+  version: string;
+  arquitectura: string;
+  entorno: {
+    nodeEnv: string;
+    nodeVersion: string;
+    serverless: boolean;
+    plataforma: string;
+    publicBaseUrl: string;
+    uptimeSegundos: number;
+  };
+  asientos: {
+    totalPorBus: number;
+    asientosPorFila: number;
+    holdTtlMs: number;
+    almacenamiento: string;
+    holdsActivos: number;
+    reservasConfirmadas: number;
+    asientosOcupados: number;
+  };
+  precios: {
+    moneda: string;
+    precioUnitario: number;
+    maxAsientos: number;
+    descuentoCorporativoDesde: number;
+    tramosDescuento: Record<string, number>;
+    monedaCobro: string;
+    tasaConversion: number;
+  };
+  pagos: {
+    proveedor: string;
+    modo: string;
+    configurado: boolean;
+    webhookConfigurado: boolean;
+    ordenes: { total: number; pendientes: number; enRevision: number; pagadas: number; fallidas: number };
+  };
+}

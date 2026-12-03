@@ -1259,3 +1259,346 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ============================================================
+   Qué hace el servicio (ServiceOverview)
+   ============================================================ */
+
+.overview {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.overview__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.overview__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sky);
+}
+
+.overview__title {
+  margin: 6px 0 4px;
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  line-height: 1.2;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.overview__lead {
+  margin: 0;
+  max-width: 760px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.overview__toggle {
+  flex-shrink: 0;
+}
+
+.overview__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .overview__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overview__caps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .overview__caps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overview__cap {
+  display: flex;
+  gap: 11px;
+  padding: 13px;
+}
+
+.overview__cap h3 {
+  margin: 0 0 3px;
+  font-size: 0.88rem;
+}
+
+.overview__cap p {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.overview__cap-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-grad-soft);
+  color: var(--sky);
+}
+
+.overview__live {
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.overview__live-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.overview__live-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overview__state {
+  font-size: 0.74rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+}
+
+.overview__state--ok {
+  color: var(--ok);
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.overview__state--bad {
+  color: var(--bad);
+  border-color: rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.1);
+}
+
+.overview__state--wait {
+  color: var(--ink-soft);
+}
+
+.overview__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.overview__facts div {
+  min-width: 0;
+}
+
+.overview__facts dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+}
+
+.overview__facts dd {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.overview__offline p {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+}
+
+.overview__muted {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.overview__tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.overview__tier {
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--edge);
+}
+
+.overview__tier strong {
+  color: var(--ok);
+}
+
+.overview__links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.overview__flow {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--edge-strong);
+  display: grid;
+  gap: 12px;
+}
+
+.overview__actors {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--ink-faint);
+}
+
+.overview__actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-2);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.overview__actor--me {
+  border-color: transparent;
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--glow-sky);
+}
+
+.overview__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .overview__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .overview__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.overview__steps li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.8rem;
+}
+
+.overview__steps strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.overview__steps code,
+.overview__endpoints code {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.overview__step-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--accent-grad);
+  color: #fff;
+}
+
+.overview__endpoints {
+  margin-top: 12px;
+  font-size: 0.8rem;
+}
+
+.overview__endpoints summary {
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.overview__endpoints table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+}
+
+.overview__endpoints td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--edge);
+  vertical-align: top;
+}
+
+.overview__verb {
+  display: inline-block;
+  min-width: 54px;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--glass-3);
+}
+
+.overview__verb--get { color: var(--ok); }
+.overview__verb--post { color: var(--sky); }
+.overview__verb--delete { color: var(--bad); }

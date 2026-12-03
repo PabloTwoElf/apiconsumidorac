@@ -15,7 +15,24 @@ decisiones de este repositorio, en [`../CONTEXTO-PROYECTO.md`](../CONTEXTO-PROYE
 
 ---
 
-## Qué cambió en esta revisión
+## Diciembre 2026: la página publicada decía "API sin respuesta"
+
+La API funcionaba (`/health` respondía 200), pero el frontend desplegado se había
+compilado con `VITE_SEAT_API_URL=https://culturaltrip.vercel.app` (el frontend de
+CulturalTrip). Todas las llamadas iban a esa web, que devolvía su `index.html` con 200, y
+el panel mostraba "El API respondió 200 sin cuerpo JSON".
+
+- `src/lib/api.ts`: en producción se usa siempre el mismo origen (el API vive en este
+  dominio); `VITE_SEAT_API_URL` solo cuenta en desarrollo. Si una respuesta es HTML se
+  dice claramente que la URL no es el Seat API. `releaseOnUnload` vuelve a liberar los
+  asientos al cerrar la pestaña (no lo hacía con el mismo origen).
+- `vite.config.ts`: sin API local, el proxy usa la desplegada en lugar de un puerto vacío.
+- **Qué hace este servicio** (`src/components/ServiceOverview.tsx`): la página ya no es
+  solo una píldora de estado. Explica qué resuelve el microservicio, quién lo consume y el
+  flujo con PayPal, con datos en vivo de `/api/sistema/diagnostico` (latencia, PayPal,
+  precio base, bloqueos y reservas) y enlaces a la documentación.
+
+## Qué cambió en la revisión anterior
 
 1. **Precio por ruta** ([`PRECIO-POR-RUTA.md`](PRECIO-POR-RUTA.md)). El consumidor puede
    enviar `precioUnitario` al bloquear y al cotizar; la orden de PayPal se cobra con ese
